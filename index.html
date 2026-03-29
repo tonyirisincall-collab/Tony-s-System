@@ -1,0 +1,2234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tony's Smart System</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230a0a0f'/><path d='M50 20 L62 42 L86 46 L68 63 L72 87 L50 75 L28 87 L32 63 L14 46 L38 42 Z' fill='%23e8c547'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080810;
+    --surface: #0e0e1a;
+    --card: #12121e;
+    --card2: #15152280;
+    --border: #1c1c2e;
+    --border2: #252535;
+    --accent: #e8c547;
+    --accent-dim: rgba(232,197,71,0.12);
+    --accent2: #4ecca3;
+    --accent2-dim: rgba(78,204,163,0.12);
+    --accent3: #ff6b6b;
+    --accent4: #7b8cff;
+    --accent5: #c47bff;
+    --text: #eeeef8;
+    --text2: #b0b0cc;
+    --muted: #606080;
+    --shadow: 0 8px 32px rgba(0,0,0,0.5);
+    --glow: 0 0 40px rgba(232,197,71,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle mesh background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(232,197,71,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(78,204,163,0.03) 0%, transparent 50%),
+      linear-gradient(rgba(232,197,71,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,197,71,0.015) 1px, transparent 1px);
+    background-size: auto, auto, 48px 48px, 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 940px;
+    margin: 0 auto;
+    padding: 64px 28px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3.5px;
+    color: var(--accent);
+    text-transform: uppercase;
+    border: 1px solid rgba(232,197,71,0.25);
+    padding: 7px 20px;
+    border-radius: 40px;
+    margin-bottom: 28px;
+    background: rgba(232,197,71,0.05);
+    backdrop-filter: blur(10px);
+  }
+
+  .header h1 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 800;
+    line-height: 1.08;
+    margin-bottom: 18px;
+    background: linear-gradient(140deg, #fff 0%, var(--accent) 55%, #b8840a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    color: var(--text2);
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.8;
+  }
+
+  /* ===== TABS NAV ===== */
+  .tabs-nav {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 44px;
+    background: rgba(18,18,30,0.9);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 6px;
+    position: sticky;
+    top: 12px;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 11px 8px;
+    border-radius: 11px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .tab-btn svg { flex-shrink: 0; }
+  .tab-btn:hover { color: var(--text2); background: rgba(255,255,255,0.04); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(232,197,71,0.18), rgba(232,197,71,0.07));
+    color: var(--accent);
+    border: 1px solid rgba(232,197,71,0.22);
+    box-shadow: inset 0 1px 0 rgba(232,197,71,0.1);
+  }
+
+  .tab-page { display: none; }
+  .tab-page.active { display: block; }
+
+  /* ===== INFO BOX ===== */
+  .how-to-use {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-inline-end: 3px solid var(--accent2);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .how-to-use .hw-icon { flex-shrink: 0; margin-top: 2px; }
+  .how-to-use h3 { font-size: 13px; font-weight: 700; color: var(--accent2); margin-bottom: 5px; letter-spacing: 0.5px; }
+  .how-to-use p { font-size: 13.5px; color: var(--text2); line-height: 1.65; }
+
+  /* ===== PROGRESS ===== */
+  .progress-section {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 44px;
+    box-shadow: var(--shadow);
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+
+  .progress-label span:first-child { color: var(--muted); }
+  .progress-label span:last-child { color: var(--accent); font-weight: 700; }
+
+  .progress-bar {
+    height: 5px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 10px;
+    width: 0%;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* ===== DIVIDER ===== */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 44px 0 28px;
+  }
+
+  .divider-line { flex: 1; height: 1px; background: var(--border2); }
+  .divider-label {
+    font-size: 10.5px;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+
+  /* ===== QUESTION CARDS ===== */
+  .questions { display: grid; gap: 10px; }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    cursor: pointer;
+  }
+
+  .question-card:hover {
+    border-color: rgba(232,197,71,0.2);
+    background: #14141f;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .question-card.active {
+    border-color: rgba(232,197,71,0.35);
+    background: rgba(232,197,71,0.04);
+    box-shadow: 0 0 0 1px rgba(232,197,71,0.08) inset, var(--glow);
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 20px;
+  }
+
+  .q-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+  }
+
+  .q-icon svg { display: block; }
+
+  .q-text {
+    flex: 1;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--text);
+  }
+
+  .q-toggle {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  .question-card.active .q-toggle {
+    transform: rotate(45deg);
+    background: rgba(232,197,71,0.12);
+    border-color: rgba(232,197,71,0.3);
+    color: var(--accent);
+  }
+
+  .q-body {
+    display: none;
+    padding: 0 20px 22px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .question-card.active .q-body { display: block; }
+
+  .q-hint {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.7;
+    padding-top: 16px;
+    margin-bottom: 14px;
+  }
+
+  .example-box {
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border2);
+    border-inline-end: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+
+  .example-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .example-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+
+  .example-text strong { color: var(--text); }
+
+  /* ===== CHECKLIST ===== */
+  .checklist { display: grid; gap: 8px; margin-top: 14px; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .check-item:hover { background: rgba(232,197,71,0.04); border-color: rgba(232,197,71,0.15); }
+
+  .check-item input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .check-item label { font-size: 13px; color: var(--text2); line-height: 1.5; cursor: pointer; }
+
+  /* ===== FINAL BOX ===== */
+  .final-box {
+    background: linear-gradient(135deg, rgba(232,197,71,0.07), rgba(78,204,163,0.04));
+    border: 1px solid rgba(232,197,71,0.18);
+    border-radius: 18px;
+    padding: 38px 36px;
+    text-align: center;
+    margin-top: 50px;
+    box-shadow: 0 0 60px rgba(232,197,71,0.05);
+  }
+
+  .final-box h3 { font-family: 'Tajawal', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 12px; color: var(--accent); }
+  .final-box p { color: var(--text2); font-size: 13.5px; line-height: 1.7; max-width: 500px; margin: 0 auto; }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 26px 0;
+    flex-wrap: wrap;
+  }
+
+  .flow-step {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .flow-arrow { color: var(--muted); font-size: 16px; padding: 0 4px; }
+
+  /* ===== FRAMEWORK CARDS ===== */
+  .framework-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .framework-card:hover { border-color: var(--border2); box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .framework-card.active { border-color: rgba(232,197,71,0.3); box-shadow: var(--glow); }
+
+  .fw-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+  }
+
+  .fw-badge {
+    padding: 4px 11px;
+    border-radius: 20px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    border: 1px solid;
+  }
+
+  .fw-badge.diag  { background: rgba(255,107,107,0.1); color: #ff6b6b; border-color: rgba(255,107,107,0.25); }
+  .fw-badge.logic { background: rgba(78,204,163,0.1);  color: #4ecca3; border-color: rgba(78,204,163,0.25); }
+  .fw-badge.solve { background: rgba(123,140,255,0.1); color: #7b8cff; border-color: rgba(123,140,255,0.25); }
+  .fw-badge.think { background: rgba(196,123,255,0.1); color: #c47bff; border-color: rgba(196,123,255,0.25); }
+  .fw-badge.plan  { background: rgba(232,197,71,0.1);  color: #e8c547; border-color: rgba(232,197,71,0.25); }
+  .fw-badge.ops   { background: rgba(255,167,70,0.1);  color: #ffa746; border-color: rgba(255,167,70,0.25); }
+
+  .fw-title { flex: 1; font-size: 15.5px; font-weight: 700; font-family: 'Tajawal', sans-serif; }
+  .fw-sub   { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .fw-arrow { color: var(--muted); transition: transform 0.3s; flex-shrink: 0; }
+  .framework-card.active .fw-arrow { transform: rotate(90deg); color: var(--accent); }
+
+  .fw-body {
+    display: none;
+    padding: 0 20px 22px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .framework-card.active .fw-body { display: block; }
+
+  .fw-desc {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.7;
+    padding-top: 16px;
+    margin-bottom: 16px;
+  }
+
+  .fw-steps { display: grid; gap: 8px; margin-bottom: 14px; }
+
+  .fw-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.25);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .fw-step:hover { border-color: var(--border2); }
+
+  .fw-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: rgba(232,197,71,0.12);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-family: 'Tajawal', sans-serif;
+  }
+
+  .fw-step-content { font-size: 13px; line-height: 1.55; }
+  .fw-step-content strong { color: var(--text); display: block; margin-bottom: 3px; font-size: 13.5px; }
+  .fw-step-content span { color: var(--muted); font-size: 12px; }
+
+  .fw-example {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-inline-end: 2px solid var(--accent2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 4px;
+  }
+
+  .fw-example .example-label { color: var(--accent2); }
+
+  .fw-when {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(232,197,71,0.04);
+    border: 1px solid rgba(232,197,71,0.12);
+    border-radius: 10px;
+    margin-top: 14px;
+    font-size: 12.5px;
+    color: rgba(232,197,71,0.7);
+    line-height: 1.5;
+  }
+
+  /* ===== RESOURCES ===== */
+  .res-section { margin-bottom: 40px; }
+
+  .res-section-title {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .res-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 10px;
+  }
+
+  .res-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+
+  .res-card:hover {
+    border-color: rgba(232,197,71,0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+
+  .res-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .res-icon { font-size: 20px; }
+
+  .res-type {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 10px;
+    border: 1px solid;
+  }
+
+  .res-type.book   { background: rgba(232,197,71,0.1);  color: #e8c547; border-color: rgba(232,197,71,0.25); }
+  .res-type.video  { background: rgba(255,107,107,0.1); color: #ff6b6b; border-color: rgba(255,107,107,0.25); }
+  .res-type.method { background: rgba(78,204,163,0.1);  color: #4ecca3; border-color: rgba(78,204,163,0.25); }
+  .res-type.tool   { background: rgba(123,140,255,0.1); color: #7b8cff; border-color: rgba(123,140,255,0.25); }
+
+  .res-name { font-size: 14px; font-weight: 700; margin-bottom: 5px; line-height: 1.3; }
+  .res-desc { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+  .res-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 10px;
+    padding: 2px 9px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* ===== PROBLEM FINDER ===== */
+  .pf-tool {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .pf-title { font-family: 'Tajawal', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+  .pf-sub { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+
+  .pf-textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+    direction: rtl;
+  }
+
+  .pf-textarea:focus { border-color: rgba(232,197,71,0.4); }
+  .pf-textarea::placeholder { color: var(--muted); }
+
+  .pf-btn {
+    margin-top: 12px;
+    padding: 10px 24px;
+    background: linear-gradient(135deg, #e8c547, #c9941a);
+    border: none;
+    border-radius: 10px;
+    color: #080810;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .pf-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .pf-questions-out { margin-top: 16px; display: none; }
+
+  .pf-q-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text2);
+  }
+
+  .pf-q-num {
+    background: rgba(232,197,71,0.12);
+    color: var(--accent);
+    border-radius: 8px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ===== SOP TAB ===== */
+  .sop-grid { display: grid; gap: 14px; }
+
+  .sop-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+
+  .sop-section:hover { border-color: var(--border2); }
+  .sop-section.active { border-color: rgba(232,197,71,0.3); box-shadow: var(--glow); }
+
+  .sop-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    cursor: pointer;
+  }
+
+  .sop-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid;
+  }
+
+  .sop-icon-wrap.c1 { background: rgba(232,197,71,0.1);  border-color: rgba(232,197,71,0.2); }
+  .sop-icon-wrap.c2 { background: rgba(78,204,163,0.1);  border-color: rgba(78,204,163,0.2); }
+  .sop-icon-wrap.c3 { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.2); }
+  .sop-icon-wrap.c4 { background: rgba(123,140,255,0.1); border-color: rgba(123,140,255,0.2); }
+  .sop-icon-wrap.c5 { background: rgba(196,123,255,0.1); border-color: rgba(196,123,255,0.2); }
+  .sop-icon-wrap.c6 { background: rgba(255,167,70,0.1);  border-color: rgba(255,167,70,0.2); }
+  .sop-icon-wrap.c7 { background: rgba(78,204,163,0.1);  border-color: rgba(78,204,163,0.2); }
+  .sop-icon-wrap.c8 { background: rgba(255,107,107,0.1); border-color: rgba(255,107,107,0.2); }
+  .sop-icon-wrap.c9 { background: rgba(123,140,255,0.1); border-color: rgba(123,140,255,0.2); }
+
+  .sop-meta { flex: 1; }
+  .sop-num { font-size: 9.5px; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
+  .sop-title { font-family: 'Tajawal', sans-serif; font-size: 16px; font-weight: 700; }
+  .sop-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .sop-toggle {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s;
+    color: var(--muted);
+  }
+
+  .sop-section.active .sop-toggle {
+    transform: rotate(45deg);
+    background: rgba(232,197,71,0.1);
+    border-color: rgba(232,197,71,0.25);
+    color: var(--accent);
+  }
+
+  .sop-body {
+    display: none;
+    padding: 0 22px 24px 22px;
+    border-top: 1px solid var(--border);
+  }
+
+  .sop-section.active .sop-body { display: block; }
+
+  .sop-desc {
+    font-size: 13.5px;
+    color: var(--text2);
+    line-height: 1.7;
+    padding-top: 16px;
+    margin-bottom: 18px;
+  }
+
+  /* SOP Sub-components */
+  .sop-block { margin-bottom: 18px; }
+
+  .sop-block-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .sop-block-label::after { content: ''; flex:1; height: 1px; background: var(--border); }
+
+  .sop-items { display: grid; gap: 8px; }
+
+  .sop-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+    transition: border-color 0.2s;
+  }
+
+  .sop-item:hover { border-color: var(--border2); }
+
+  .sop-item-bullet {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    margin-top: 5px;
+  }
+
+  .sop-item-bullet.teal { background: var(--accent2); }
+  .sop-item-bullet.red  { background: var(--accent3); }
+  .sop-item-bullet.blue { background: var(--accent4); }
+  .sop-item-bullet.purple { background: var(--accent5); }
+  .sop-item-bullet.orange { background: #ffa746; }
+
+  .sop-item-text { flex: 1; color: var(--text2); }
+  .sop-item-text strong { color: var(--text); display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+  /* If-Then rules */
+  .ifthen-grid { display: grid; gap: 8px; }
+
+  .ifthen-card {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .ifthen-card:hover { border-color: var(--border2); }
+
+  .ifthen-if {
+    padding: 10px 14px;
+    background: rgba(255,107,107,0.06);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    color: #ff8080;
+    font-weight: 600;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .ifthen-tag {
+    background: rgba(255,107,107,0.15);
+    color: #ff6b6b;
+    border: 1px solid rgba(255,107,107,0.25);
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 2px 7px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .ifthen-tag.then {
+    background: rgba(78,204,163,0.15);
+    color: #4ecca3;
+    border-color: rgba(78,204,163,0.25);
+  }
+
+  .ifthen-then {
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: var(--text2);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  /* KPI table */
+  .kpi-table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+
+  .kpi-table th {
+    text-align: right;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 14px;
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+  }
+
+  .kpi-table td {
+    font-size: 12.5px;
+    color: var(--text2);
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .kpi-table td:first-child { color: var(--text); font-weight: 600; }
+
+  .kpi-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .kpi-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid;
+    margin-top: 4px;
+  }
+
+  .kpi-badge.green { background: rgba(78,204,163,0.1); color: #4ecca3; border-color: rgba(78,204,163,0.25); }
+  .kpi-badge.yellow { background: rgba(232,197,71,0.1); color: #e8c547; border-color: rgba(232,197,71,0.25); }
+  .kpi-badge.red { background: rgba(255,107,107,0.1); color: #ff6b6b; border-color: rgba(255,107,107,0.25); }
+
+  /* Workflow steps */
+  .workflow-steps { display: grid; gap: 0; }
+
+  .wf-step {
+    display: flex;
+    gap: 16px;
+    position: relative;
+  }
+
+  .wf-step:not(:last-child) { padding-bottom: 4px; }
+
+  .wf-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .wf-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(232,197,71,0.12);
+    border: 2px solid rgba(232,197,71,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .wf-line {
+    width: 2px;
+    flex: 1;
+    min-height: 20px;
+    background: linear-gradient(180deg, rgba(232,197,71,0.2), transparent);
+    margin: 4px 0;
+  }
+
+  .wf-step:last-child .wf-line { display: none; }
+
+  .wf-content {
+    padding: 6px 0 20px;
+    flex: 1;
+  }
+
+  .wf-content strong { display: block; font-size: 14px; color: var(--text); margin-bottom: 4px; font-weight: 700; }
+  .wf-content p { font-size: 12.5px; color: var(--text2); line-height: 1.55; }
+  .wf-content .wf-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: rgba(232,197,71,0.6);
+    background: rgba(232,197,71,0.05);
+    border: 1px solid rgba(232,197,71,0.1);
+    border-radius: 8px;
+    padding: 5px 10px;
+  }
+
+  /* Responsibility table */
+  .resp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+
+  .resp-card {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .resp-card:hover { border-color: var(--border2); }
+
+  .resp-role {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .resp-role-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .resp-tasks { list-style: none; }
+  .resp-tasks li {
+    font-size: 12.5px;
+    color: var(--text2);
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.4;
+  }
+
+  .resp-tasks li:last-child { border-bottom: none; }
+  .resp-tasks li::before { content: '›'; color: var(--muted); flex-shrink: 0; }
+
+  /* Fail-safe */
+  .failsafe-grid { display: grid; gap: 10px; }
+
+  .failsafe-card {
+    background: rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .failsafe-card:hover { border-color: var(--border2); }
+
+  .failsafe-trigger {
+    padding: 11px 16px;
+    background: rgba(255,107,107,0.05);
+    border-bottom: 1px solid var(--border);
+    font-size: 12.5px;
+    color: #ff8080;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .failsafe-action {
+    padding: 11px 16px;
+    font-size: 12.5px;
+    color: var(--text2);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.5;
+  }
+
+  .failsafe-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* SOP summary banner */
+  .sop-summary {
+    background: linear-gradient(135deg, rgba(232,197,71,0.07), rgba(78,204,163,0.04));
+    border: 1px solid rgba(232,197,71,0.15);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 32px;
+    text-align: center;
+  }
+
+  .sop-summary h3 { font-family: 'Tajawal', sans-serif; font-size: 20px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .sop-summary p { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 540px; margin: 0 auto; }
+
+  .sop-status-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+  }
+
+  .sop-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    min-width: 120px;
+  }
+
+  .sop-status-val { font-family: 'Tajawal', sans-serif; font-size: 26px; font-weight: 800; color: var(--accent); }
+  .sop-status-key { font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+
+  /* phase */
+  .phase { margin-bottom: 40px; animation: fadeUp 0.5s ease both; }
+  .phase:nth-child(1) { animation-delay: 0.05s; }
+  .phase:nth-child(2) { animation-delay: 0.1s; }
+  .phase:nth-child(3) { animation-delay: 0.15s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .container { padding: 36px 16px 60px; }
+    .tabs-nav { top: 4px; gap: 4px; }
+    .tab-btn { font-size: 11px; padding: 9px 4px; gap: 4px; }
+    .tab-btn .tab-label { display: none; }
+    .res-grid { grid-template-columns: 1fr; }
+    .resp-grid { grid-template-columns: 1fr; }
+    .flow { gap: 3px; }
+    .flow-step { font-size: 11px; padding: 8px 10px; }
+    .kpi-table { font-size: 12px; }
+    .kpi-table th, .kpi-table td { padding: 8px 10px; }
+    .sop-status-row { gap: 8px; }
+    .sop-status { min-width: 100px; padding: 12px 14px; }
+    .sop-status-val { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#e8c547"/>
+      </svg>
+      Tony's Smart System
+    </div>
+    <h1>سيستم النجاح<br>القابل للقياس</h1>
+    <p>4 أقسام متكاملة — سيستم النجاح، توثيق الإجراءات (SOP)، طرق التفكير، والمراجع والأدوات</p>
+  </div>
+
+  <!-- TABS NAV -->
+  <div class="tabs-nav">
+    <button class="tab-btn active" onclick="switchTab('tab-system', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="tab-label">سيستم النجاح</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-sop', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="tab-label">توثيق SOP</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-thinking', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M9.5 2C6.46 2 4 4.46 4 7.5c0 2.1 1.15 3.93 2.86 4.92L7 21h10l.14-8.58C18.85 11.43 20 9.6 20 7.5 20 4.46 17.54 2 14.5 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21v1h6v-1" stroke="currentColor" stroke-width="1.5"/></svg>
+      <span class="tab-label">طرق التفكير</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-resources', this)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span class="tab-label">المراجع والأدوات</span>
+    </button>
+  </div>
+
+  <!-- ===== TAB 1: SYSTEM ===== -->
+  <div id="tab-system" class="tab-page active">
+
+    <div class="how-to-use">
+      <div class="hw-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#4ecca3" stroke-width="1.8"/><path d="M12 8v4l3 3" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h3>إزاي تستخدمه</h3>
+        <p>خد أي هدف عندك — اضغط على كل سؤال، اقرأ التلميح، واكتب إجابتك على ورقة. لما تخلص الـ 5 أسئلة، عندك خطة كاملة.</p>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-section">
+      <div class="progress-label">
+        <span>تقدمك في السيستم</span>
+        <span id="progress-text">0 من 5</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- PHASE 1 -->
+    <div class="phase">
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-label">المرحلة الأولى — الوضوح</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="questions">
+        <!-- Q1 -->
+        <div class="question-card" onclick="toggleQ(this, 1)">
+          <div class="q-header">
+            <div class="q-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="#e8c547"/><circle cx="12" cy="12" r="9" stroke="#e8c547" stroke-width="1.5" opacity="0.4"/><circle cx="12" cy="12" r="6" stroke="#e8c547" stroke-width="1" opacity="0.25"/></svg>
+            </div>
+            <div class="q-text">السؤال ١ — إيه اللي عايز يتغير في الواقع بالظبط؟</div>
+            <div class="q-toggle">+</div>
+          </div>
+          <div class="q-body">
+            <p class="q-hint">مش "عايز أنجح" أو "عايز أكبر" — ده مش هدف، ده أمنية. الهدف هو نتيجة ملموسة في الواقع. اسأل نفسك: لو حققت الهدف ده، إيه اللي هيتغير في حياتي بشكل واضح؟</p>
+            <div class="example-box">
+              <div class="example-label">مثال من مجالك</div>
+              <div class="example-text">
+                مش: <strong>"عايز أكبر في Sales"</strong><br>
+                صح: <strong>"عايز أوصل لـ 20 صفقة في الشهر خلال 3 شهور"</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="question-card" onclick="toggleQ(this, 2)">
+          <div class="q-header">
+            <div class="q-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V10l7-7 7 7v10" stroke="#e8c547" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="14" width="6" height="6" rx="1" stroke="#e8c547" stroke-width="1.4"/></svg>
+            </div>
+            <div class="q-text">السؤال ٢ — هعرف إزاي إني وصلت؟ إيه المقياس؟</div>
+            <div class="q-toggle">+</div>
+          </div>
+          <div class="q-body">
+            <p class="q-hint">لكل هدف لازم يكون فيه رقم أو حالة واضحة. من غير مقياس، مش هتعرف تقييمك صح ولا غلط. اسأل نفسك: هعرف إزاي إن الهدف اتحقق؟ بالرقم أو بالحالة؟</p>
+            <div class="example-box">
+              <div class="example-label">مثال</div>
+              <div class="example-text">
+                الهدف: <strong>أكبر قاعدة عملاء في مجال Cold Calling</strong><br>
+                المقياس: <strong>عدد leads جديدة في الأسبوع + نسبة التحويل من call لـ meeting</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 2 -->
+    <div class="phase">
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-label">المرحلة التانية — الإجراء</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="questions">
+        <!-- Q3 -->
+        <div class="question-card" onclick="toggleQ(this, 3)">
+          <div class="q-header">
+            <div class="q-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#e8c547" fill-opacity="0.8"/></svg>
+            </div>
+            <div class="q-text">السؤال ٣ — إيه اللي هتعمله كل يوم بالظبط عشان توصل؟</div>
+            <div class="q-toggle">+</div>
+          </div>
+          <div class="q-body">
+            <p class="q-hint">الفرق بين الحلم والهدف هو الإجراء اليومي. محتاج إجراء واحد أو اتنين بس يكونوا محددين جداً. "هشتغل أكتر" مش إجراء. اسأل نفسك: إيه الحاجة المحددة اللي لو عملتها كل يوم هتوصل للهدف؟</p>
+            <div class="example-box">
+              <div class="example-label">مثال من مجالك</div>
+              <div class="example-text">
+                مش: <strong>"هتابع العملاء أكتر"</strong><br>
+                صح: <strong>"كل يوم الصبح من 9 لـ 10: 15 cold call + أرسل 5 follow-up emails"</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="question-card" onclick="toggleQ(this, 4)">
+          <div class="q-header">
+            <div class="q-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="11" rx="2" stroke="#e8c547" stroke-width="1.6"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#e8c547" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="#e8c547"/></svg>
+            </div>
+            <div class="q-text">السؤال ٤ — لو يوم صعب، إيه أقل حاجة ممكن تعملها؟</div>
+            <div class="q-toggle">+</div>
+          </div>
+          <div class="q-body">
+            <p class="q-hint">السيستم بيتكسر لما بييجي يوم تعبان أو مشغول. الحل مش الإرادة — الحل إنك تحدد مسبقاً "الحد الأدنى" اللي يخلي السيستم مستمر. اسأل نفسك: لو عندي 15 دقيقة بس، إيه اللي هعمله عشان ميتقطعش الخيط؟</p>
+            <div class="example-box">
+              <div class="example-label">مثال</div>
+              <div class="example-text">
+                الإجراء الكامل: <strong>15 cold call يومياً</strong><br>
+                الحد الأدنى: <strong>5 calls بس — حتى في أصعب يوم</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE 3 -->
+    <div class="phase">
+      <div class="divider">
+        <div class="divider-line"></div>
+        <div class="divider-label">المرحلة التالتة — القياس والتعديل</div>
+        <div class="divider-line"></div>
+      </div>
+
+      <div class="questions">
+        <!-- Q5 -->
+        <div class="question-card" onclick="toggleQ(this, 5)">
+          <div class="q-header">
+            <div class="q-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="#e8c547" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="q-text">السؤال ٥ — امتى بتراجع وامتى بتعدل؟</div>
+            <div class="q-toggle">+</div>
+          </div>
+          <div class="q-body">
+            <p class="q-hint">القياس بيتم على مستويين: يومي (هل عملت الإجراء؟) وأسبوعي/شهري (هل النتيجة اتحركت؟). التعديل بييجي بس بعد شهر — مش كل يوم.</p>
+            <div class="example-box">
+              <div class="example-label">مثال — جدول القياس</div>
+              <div class="example-text">
+                <strong>يومي:</strong> هل عملت الـ 15 call؟ ✓ أو ✗<br>
+                <strong>أسبوعي:</strong> كام meeting اتحول من الـ calls؟<br>
+                <strong>شهري:</strong> هل الأرقام بتكبر؟ لو لا — إيه اللي هغيره؟
+              </div>
+            </div>
+            <div class="checklist" style="margin-top:16px">
+              <div class="check-item">
+                <input type="checkbox" id="c1" onchange="updateProgress()">
+                <label for="c1">عندي مكان أسجل فيه الإجراء اليومي (ورقة / تطبيق / أي حاجة)</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" id="c2" onchange="updateProgress()">
+                <label for="c2">حددت يوم ثابت في الأسبوع أراجع فيه الأرقام</label>
+              </div>
+              <div class="check-item">
+                <input type="checkbox" id="c3" onchange="updateProgress()">
+                <label for="c3">عارف إيه اللي هعدله لو النتائج مش بتتحرك بعد شهر</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Final -->
+    <div class="final-box">
+      <h3>الـ Flow الكامل</h3>
+      <p>اتبع الترتيب ده على أي هدف، هتلاقي نفسك عندك خطة واضحة ومقيسة</p>
+      <div class="flow">
+        <div class="flow-step">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3" fill="#e8c547"/><circle cx="12" cy="12" r="8" stroke="#e8c547" stroke-width="1.5" opacity="0.5"/></svg>
+          حدد النتيجة
+        </div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-step">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 20h18M8 20V10l4-7 4 7v10" stroke="#e8c547" stroke-width="1.5"/></svg>
+          حدد المقياس
+        </div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-step">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="#e8c547"/></svg>
+          الإجراء اليومي
+        </div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-step">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="#e8c547" stroke-width="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#e8c547" stroke-width="1.5" stroke-linecap="round"/></svg>
+          الحد الأدنى
+        </div>
+        <div class="flow-arrow">←</div>
+        <div class="flow-step">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="#e8c547" stroke-width="2" stroke-linecap="round"/></svg>
+          راجع وعدّل
+        </div>
+      </div>
+      <p style="font-size:13px; margin-top:8px;">الخطة مش بتفشل بسبب الهدف الغلط — بتفشل لأن الإجراء اليومي مش محدد كفاية.</p>
+    </div>
+
+  </div><!-- end tab-system -->
+
+  <!-- ===== TAB 2: SOP ===== -->
+  <div id="tab-sop" class="tab-page">
+
+    <div class="how-to-use">
+      <div class="hw-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" stroke="#4ecca3" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#4ecca3" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <h3>إزاي تستخدم توثيق الـ SOP</h3>
+        <p>الـ SOP (Standard Operating Procedure) هو الوثيقة اللي بتحول أي سيستم من "في دماغك" لـ "مكتوب وقابل للتكرار". اضغط على كل قسم واملاه بالتفاصيل الخاصة بمشروعك أو فريقك.</p>
+      </div>
+    </div>
+
+    <!-- Status overview -->
+    <div class="sop-status-row">
+      <div class="sop-status">
+        <div class="sop-status-val">9</div>
+        <div class="sop-status-key">أقسام في الـ SOP</div>
+      </div>
+      <div class="sop-status">
+        <div class="sop-status-val">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M9 12l2 2 4-4" stroke="#4ecca3" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="9" stroke="#4ecca3" stroke-width="1.8"/></svg>
+        </div>
+        <div class="sop-status-key">قابل للتكرار</div>
+      </div>
+      <div class="sop-status">
+        <div class="sop-status-val">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#e8c547" stroke-width="1.8"/><circle cx="9" cy="7" r="4" stroke="#e8c547" stroke-width="1.8"/><path d="M23 21v-2a4 4 0 0 0-3-3.87" stroke="#e8c547" stroke-width="1.8" stroke-linecap="round"/><path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="#e8c547" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </div>
+        <div class="sop-status-key">للفريق والأفراد</div>
+      </div>
+    </div>
+
+    <div class="sop-grid">
+
+      <!-- Section 1: Foundation -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c1">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke="#e8c547" stroke-width="1.6" stroke-linejoin="round" fill="rgba(232,197,71,0.15)"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 01</div>
+            <div class="sop-title">الأساس والهدف</div>
+            <div class="sop-sub">لماذا يوجد هذا الـ SOP وما الذي يحققه</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">الـ SOP مش مجرد وثيقة — هو عقد بين الفريق وبين الهدف. لازم يكون واضح: ليه الـ SOP ده موجود، وإيه النتيجة اللي بيهدف ليها.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">عناصر القسم الأساسية</div>
+            <div class="sop-items">
+              <div class="sop-item">
+                <div class="sop-item-bullet"></div>
+                <div class="sop-item-text"><strong>اسم الـ SOP</strong>اسم واضح ومحدد يعبر عن العملية — مثال: "إجراء إدارة chasing team الأسبوعي"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet"></div>
+                <div class="sop-item-text"><strong>الغرض (Purpose)</strong>في جملة أو اتنين: ليه الـ SOP ده موجود؟ مثال: "لضمان وصول كل chaser لـ 80 DO في الشهر وتحقيق conversion rate فوق 20%"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet"></div>
+                <div class="sop-item-text"><strong>النطاق (Scope)</strong>على مين بينطبق الـ SOP ده؟ — مثال: "Junior Chasers وChasers في فريق Liberty Medical"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet"></div>
+                <div class="sop-item-text"><strong>تاريخ الإنشاء والمراجعة الأخيرة</strong>مهم لمتابعة التحديثات — لازم يتراجع كل ربع سنة على الأقل</div>
+              </div>
+            </div>
+          </div>
+          <div class="fw-example">
+            <div class="example-label">مثال عملي</div>
+            <div class="example-text">
+              الاسم: <strong>SOP — إدارة فريق الـ DME Chasing</strong><br>
+              الغرض: <strong>توحيد إجراءات المتابعة، القياس، والتصعيد لتحقيق أهداف الفريق الشهرية</strong><br>
+              النطاق: <strong>كل chasers في ICO/Liberty Medical</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: Company/Department -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M4 21V7l8-4 8 4v14" stroke="#4ecca3" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 21v-6h6v6" stroke="#4ecca3" stroke-width="1.5"/><rect x="9" y="10" width="2" height="2" fill="#4ecca3" opacity="0.6"/><rect x="13" y="10" width="2" height="2" fill="#4ecca3" opacity="0.6"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 02</div>
+            <div class="sop-title">الشركة والقسم</div>
+            <div class="sop-sub">السياق المؤسسي والهيكل التنظيمي</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">ده مش بيروكراطية — بيحدد "فين أنا في الصورة الكبيرة" وبيربط كل شخص في الفريق بالهدف الأكبر.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">معلومات الهيكل</div>
+            <div class="sop-items">
+              <div class="sop-item">
+                <div class="sop-item-bullet teal"></div>
+                <div class="sop-item-text"><strong>اسم الشركة / القسم</strong>مثال: Liberty Medical Supplies — قسم Chasing Operations</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet teal"></div>
+                <div class="sop-item-text"><strong>الهيكل التنظيمي</strong>من بيشتغل مع مين؟ مثال: Operations Manager → Team Lead → SR Chaser → Chaser → JR Chaser</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet teal"></div>
+                <div class="sop-item-text"><strong>ارتباط الـ SOP بالاستراتيجية</strong>إزاي الـ SOP ده بيخدم الهدف الأكبر للشركة — مثال: "كل 100 DO زيادة = X دولار إيرادات إضافية"</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Current Situation -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c3">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#ff6b6b" stroke-width="1.6"/><path d="M21 21l-4.35-4.35" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round"/><path d="M8 11h6M11 8v6" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 03</div>
+            <div class="sop-title">الوضع الحالي والمشكلة</div>
+            <div class="sop-sub">تشخيص دقيق قبل أي حل</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">مش ممكن تحل مشكلة لو مش واضح إيه هي بالظبط. القسم ده بيجبرك تكتب الواقع كما هو — مش كما تتمنى يكون.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">عناصر التشخيص</div>
+            <div class="sop-items">
+              <div class="sop-item">
+                <div class="sop-item-bullet red"></div>
+                <div class="sop-item-text"><strong>الوضع الحالي بالأرقام</strong>مثال: "متوسط DO per chaser = 55 في الشهر، conversion rate = 14%، target مش اتحقق 3 شهور متتالية"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet red"></div>
+                <div class="sop-item-text"><strong>المشكلة الجذرية (Root Cause)</strong>استخدم الـ 5 Whys من تاب التفكير عشان توصل للسبب الحقيقي مش العَرَض</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet red"></div>
+                <div class="sop-item-text"><strong>تأثير المشكلة لو استمرت</strong>مثال: "لو مستمر 6 شهور: خسارة X دولار + احتمال إعادة هيكلة الفريق"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet red"></div>
+                <div class="sop-item-text"><strong>إيه اللي اتجرب قبل كده ومش نفع؟</strong>عشان متكررش نفس الأخطاء — كل حل اتجرب ومش نفع = معلومة ثمينة</div>
+              </div>
+            </div>
+          </div>
+          <div class="fw-example">
+            <div class="example-label">مثال عملي</div>
+            <div class="example-text">
+              المشكلة: <strong>الـ chasers بيضيعوا وقت كبير على leads باردة</strong><br>
+              السبب الجذري: <strong>مفيش معيار واضح لشطب lead ميت</strong><br>
+              التأثير: <strong>40% من وقت الفريق على leads مش هترجع</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Measurable Goal -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#7b8cff" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 04</div>
+            <div class="sop-title">الهدف القابل للقياس</div>
+            <div class="sop-sub">SMART Goal — محدد، قابل للقياس، محدد زمنياً</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">كل SOP لازم يكون فيه هدف واضح بالأرقام وبتاريخ. من غير ده — مش هتعرف تقيّم لو السيستم نجح ولا لأ.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">معايير الـ SMART Goal</div>
+            <div class="sop-items">
+              <div class="sop-item">
+                <div class="sop-item-bullet blue"></div>
+                <div class="sop-item-text"><strong>S — Specific (محدد)</strong>مثال: "أوصل بـ JR Chaser لـ 50 DO في الشهر"</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet blue"></div>
+                <div class="sop-item-text"><strong>M — Measurable (قابل للقياس)</strong>بالرقم: عدد DOs، نسبة conversion، عدد calls يومي</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet blue"></div>
+                <div class="sop-item-text"><strong>A — Achievable (واقعي)</strong>مبني على بيانات فعلية — مش أمنية</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet blue"></div>
+                <div class="sop-item-text"><strong>R — Relevant (ذا صلة)</strong>بيخدم الهدف الأكبر للشركة مباشرة</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet blue"></div>
+                <div class="sop-item-text"><strong>T — Time-bound (محدد زمنياً)</strong>مثال: "خلال 90 يوم من تطبيق الـ SOP ده"</div>
+              </div>
+            </div>
+          </div>
+          <div class="fw-example">
+            <div class="example-label">مثال من DME Chasing</div>
+            <div class="example-text">
+              <strong>الهدف:</strong> رفع متوسط DOs من 55 لـ 75 per chaser خلال 60 يوم مع الحفاظ على conversion rate فوق 18%
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Workflow -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c5">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="5" cy="6" r="2" stroke="#c47bff" stroke-width="1.5"/><circle cx="19" cy="6" r="2" stroke="#c47bff" stroke-width="1.5"/><circle cx="12" cy="18" r="2" stroke="#c47bff" stroke-width="1.5"/><path d="M7 6h10M5 8v6a6 6 0 0 0 7 5.9M19 8v6a6 6 0 0 1-7 5.9" stroke="#c47bff" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 05</div>
+            <div class="sop-title">Workflow — خطوات التنفيذ</div>
+            <div class="sop-sub">الإجراءات خطوة بخطوة — من البداية للنهاية</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">ده قلب الـ SOP. لازم يكون محدد بالظبط — أي حد جديد في الفريق يقرأه ويقدر يشتغل من غير ما يسأل.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">مثال — Workflow يومي لـ Chasing Team</div>
+            <div class="workflow-steps">
+              <div class="wf-step">
+                <div class="wf-left">
+                  <div class="wf-circle">١</div>
+                  <div class="wf-line"></div>
+                </div>
+                <div class="wf-content">
+                  <strong>9:00 — فتح الـ Queue وتحديد الأولويات</strong>
+                  <p>راجع الـ pending DOs، رتّبهم حسب: عمر الطلب، قيمة الـ claim، وقرب موعد الـ deadline</p>
+                  <div class="wf-note">⏱ مدة: 15 دقيقة كحد أقصى</div>
+                </div>
+              </div>
+              <div class="wf-step">
+                <div class="wf-left">
+                  <div class="wf-circle">٢</div>
+                  <div class="wf-line"></div>
+                </div>
+                <div class="wf-content">
+                  <strong>9:15 — جلسة الـ Calls الأولى</strong>
+                  <p>ابدأ بالـ high priority — 15 call في الساعة الأولى. سجّل كل call: النتيجة (voicemail / رد / رفض / callback)</p>
+                  <div class="wf-note">⏱ مدة: 60 دقيقة بدون انقطاع</div>
+                </div>
+              </div>
+              <div class="wf-step">
+                <div class="wf-left">
+                  <div class="wf-circle">٣</div>
+                  <div class="wf-line"></div>
+                </div>
+                <div class="wf-content">
+                  <strong>10:30 — تسجيل النتائج في الـ Tracker</strong>
+                  <p>حدّث الـ system بنتيجة كل call في الحال — مش بعد كده. استخدم الـ status codes المتفق عليها</p>
+                </div>
+              </div>
+              <div class="wf-step">
+                <div class="wf-left">
+                  <div class="wf-circle">٤</div>
+                  <div class="wf-line"></div>
+                </div>
+                <div class="wf-content">
+                  <strong>2:00 — جلسة الـ Follow-Up</strong>
+                  <p>تابع الـ callbacks من الصبح + ابدأ جولة تانية على الـ medium priority. أرسل الـ follow-up emails</p>
+                </div>
+              </div>
+              <div class="wf-step">
+                <div class="wf-left">
+                  <div class="wf-circle">٥</div>
+                  <div class="wf-line"></div>
+                </div>
+                <div class="wf-content">
+                  <strong>4:30 — مراجعة يومية (5 دقائق)</strong>
+                  <p>كام DO اتعمل النهارده؟ إيه اللي واجه صعوبة؟ هل في escalation محتاجة؟</p>
+                  <div class="wf-note">✓ سجّل الرقم اليومي قبل ما تقفل</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fw-example">
+            <div class="example-label">قاعدة مهمة في الـ Workflow</div>
+            <div class="example-text">
+              <strong>الحد الأدنى اليومي:</strong> 20 call + تسجيل النتائج = السيستم استمر<br>
+              <strong>الهدف المثالي:</strong> 40 call + 80% تسجيل فوري + 0 pending من امبارح
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: Decision Rules -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c6">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l3 7h7l-6 4.5 2.5 7L12 17l-6.5 3.5L8 13.5 2 9h7z" stroke="#ffa746" stroke-width="1.5" stroke-linejoin="round" fill="rgba(255,167,70,0.1)"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 06</div>
+            <div class="sop-title">قواعد القرار — If → Then</div>
+            <div class="sop-sub">قرارات جاهزة لكل موقف — من غير تفكير</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">أقوى حاجة في أي SOP هي "قواعد القرار المسبقة". بدل ما كل موقف يبقى مشكلة — الإجابة جاهزة. ده بيوفر وقت ويقلل الأخطاء.</p>
+          <div class="ifthen-grid">
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> رد عليك الدكتور وقال "مش متوفر" أو "هرد بكره" أكتر من 3 مرات</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> حرّك الـ lead لـ "Low Priority" وركز على غيره — ارجعله بعد أسبوع</div>
+            </div>
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> مفيش رد على الـ lead من 10 أيام شغل رغم 5 محاولات</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> اشطب الـ lead من الـ active queue وحطّه في "Dead Leads" — مش تتعامل معاه غير لو جه منه رد</div>
+            </div>
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> الـ DO عنده missing info أو signature غلط</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> ابعت الـ template الجاهز فوراً + حط reminder بعد 48 ساعة — متستنيش الـ reply</div>
+            </div>
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> عملت أقل من 15 call في يوم</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> لازم تعوّض النهارده التاني بـ 25 — الرقم الأسبوعي هو اللي يتحسب</div>
+            </div>
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> وصل الأسبوع الثالث في الشهر والـ target أقل من 60%</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> اعمل escalation فوري للـ Team Lead + ابدأ خطة التكثيف (sprint week)</div>
+            </div>
+            <div class="ifthen-card">
+              <div class="ifthen-if"><span class="ifthen-tag">IF</span> عميل طلب تكلمه بعد تاريخ معين</div>
+              <div class="ifthen-then"><span class="ifthen-tag then">THEN</span> حط reminder في نفس اليوم الصبح — مش فاهم ليه؟ لأن ده وعد وخسارة اللي اشتغلت عليه</div>
+            </div>
+          </div>
+          <div class="fw-when" style="margin-top:16px">💡 القاعدة الذهبية: كل موقف بيتكرر أكتر من مرة — لازم يبقى ليه If → Then مكتوب مسبقاً</div>
+        </div>
+      </div>
+
+      <!-- Section 7: Responsibilities, KPIs, Backup -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c7">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#4ecca3" stroke-width="1.6"/><circle cx="9" cy="7" r="4" stroke="#4ecca3" stroke-width="1.6"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke="#4ecca3" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 07</div>
+            <div class="sop-title">المسؤوليات والـ Backup Plan</div>
+            <div class="sop-sub">من بيعمل إيه؟ ولو غاب مين بيكمل؟</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">السيستم بيتعطل لما الناس مش عارفة مسؤوليتها بالظبط — أو لما حد غاب ومفيش بديل واضح. القسم ده بيحل الاتنين.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">توزيع المسؤوليات</div>
+            <div class="resp-grid">
+              <div class="resp-card">
+                <div class="resp-role" style="color:#7b8cff"><span class="resp-role-dot" style="background:#7b8cff"></span>Operations Manager</div>
+                <ul class="resp-tasks">
+                  <li>مراجعة الـ KPIs الشهرية</li>
+                  <li>قرار التصعيد والإجراءات</li>
+                  <li>تحديث الـ SOP كل ربع سنة</li>
+                </ul>
+              </div>
+              <div class="resp-card">
+                <div class="resp-role" style="color:#e8c547"><span class="resp-role-dot" style="background:#e8c547"></span>Team Lead / SR Chaser</div>
+                <ul class="resp-tasks">
+                  <li>المراجعة الأسبوعية للأرقام</li>
+                  <li>الـ 1-on-1 مع الـ underperformers</li>
+                  <li>توزيع الـ leads والأولويات</li>
+                </ul>
+              </div>
+              <div class="resp-card">
+                <div class="resp-role" style="color:#4ecca3"><span class="resp-role-dot" style="background:#4ecca3"></span>Chaser</div>
+                <ul class="resp-tasks">
+                  <li>الـ daily calls وتسجيل النتائج</li>
+                  <li>escalation لو في مشكلة</li>
+                  <li>اتباع الـ If → Then rules</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="sop-block">
+            <div class="sop-block-label">Backup Plan — لو حد غاب</div>
+            <div class="sop-items">
+              <div class="sop-item">
+                <div class="sop-item-bullet orange"></div>
+                <div class="sop-item-text"><strong>غياب Chaser</strong>الـ SR Chaser يأخد أهم 10 leads منه — الباقي يتحرك لـ "Pending" وليس يُشطب</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet orange"></div>
+                <div class="sop-item-text"><strong>غياب Team Lead</strong>SR Chaser الأقدم يعمل المراجعة الأسبوعية — المعلومات موثقة في الـ tracker مش في دماغ حد</div>
+              </div>
+              <div class="sop-item">
+                <div class="sop-item-bullet orange"></div>
+                <div class="sop-item-text"><strong>مشكلة تقنية في الـ System</strong>كل chaser عنده نسخة offline من قائمة أهم 20 lead خاصين بيه — الشغل ميقفش</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 8: KPIs -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c8">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M3 20h18M5 20V12l7-5 7 5v8" stroke="#ff6b6b" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 20v-5h6v5" stroke="#ff6b6b" stroke-width="1.5"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 08</div>
+            <div class="sop-title">KPIs — مؤشرات الأداء</div>
+            <div class="sop-sub">ما يُقاس يُحسَّن — الأرقام بتحكي القصة</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">الـ KPIs مش بس أرقام — هي الإشارات المبكرة اللي بتقولك "في مشكلة جاية" قبل ما تحصل. لازم تعرف: إيه المؤشر، وإيه الحد الأدنى المقبول، وإيه علامة الخطر.</p>
+          <div class="sop-block">
+            <div class="sop-block-label">جدول مؤشرات الأداء</div>
+            <table class="kpi-table">
+              <thead>
+                <tr>
+                  <th>المؤشر</th>
+                  <th>التردد</th>
+                  <th>الهدف</th>
+                  <th>علامة الخطر</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>عدد DOs الشهري</td>
+                  <td>شهري</td>
+                  <td>JR: 50 / CH: 80 / SR: 110<br><span class="kpi-badge green">رئيسي</span></td>
+                  <td>أقل من 80% من الهدف في W3</td>
+                </tr>
+                <tr>
+                  <td>Conversion Rate</td>
+                  <td>أسبوعي</td>
+                  <td>فوق 18% من الـ calls<br><span class="kpi-badge yellow">مهم</span></td>
+                  <td>أقل من 12% أسبوعين متتاليين</td>
+                </tr>
+                <tr>
+                  <td>عدد Calls اليومي</td>
+                  <td>يومي</td>
+                  <td>30-40 call / يوم<br><span class="kpi-badge green">رئيسي</span></td>
+                  <td>أقل من 15 call في يومين متتاليين</td>
+                </tr>
+                <tr>
+                  <td>نسبة Dead Leads</td>
+                  <td>أسبوعي</td>
+                  <td>أقل من 20% من الـ queue<br><span class="kpi-badge yellow">مهم</span></td>
+                  <td>فوق 35% = مشكلة في الـ scoring</td>
+                </tr>
+                <tr>
+                  <td>Response Time</td>
+                  <td>يومي</td>
+                  <td>رد على callbacks خلال 2 ساعة<br><span class="kpi-badge green">رئيسي</span></td>
+                  <td>فوق 4 ساعات = خسارة محتملة</td>
+                </tr>
+                <tr>
+                  <td>Escalation Rate</td>
+                  <td>أسبوعي</td>
+                  <td>أقل من 10% من الـ leads<br><span class="kpi-badge red">متابعة</span></td>
+                  <td>فوق 20% = مشكلة في الـ script</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="fw-example">
+            <div class="example-label">قاعدة مراجعة الـ KPIs</div>
+            <div class="example-text">
+              <strong>يومي:</strong> كل chaser يراجع الـ 3 المؤشرات الرئيسية بنفسه<br>
+              <strong>أسبوعي:</strong> الـ Team Lead يعمل مراجعة الفريق كامل<br>
+              <strong>شهري:</strong> الـ Operations Manager يراجع الـ KPIs الشاملة ويقرر أي تعديلات في الـ SOP
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 9: Fail-Safe -->
+      <div class="sop-section" onclick="toggleSOP(this)">
+        <div class="sop-header">
+          <div class="sop-icon-wrap c9">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#7b8cff" stroke-width="1.6" stroke-linejoin="round" fill="rgba(123,140,255,0.1)"/><path d="M9 12l2 2 4-4" stroke="#7b8cff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="sop-meta">
+            <div class="sop-num">القسم 09</div>
+            <div class="sop-title">Fail-Safe & Backup Plan</div>
+            <div class="sop-sub">لما الأمور بتجري غلط — إيه الخطوة الجاية؟</div>
+          </div>
+          <div class="sop-toggle">+</div>
+        </div>
+        <div class="sop-body">
+          <p class="sop-desc">السيستم المحترف مش بيمنع الأخطاء بالكامل — بيحدد مسبقاً إيه اللي يحصل لما الخطأ يحصل. ده الفرق بين فريق مرن وفريق بيتفكك عند أول أزمة.</p>
+          <div class="failsafe-grid">
+            <div class="failsafe-card">
+              <div class="failsafe-trigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ff6b6b" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#ff6b6b"/></svg>
+                الأداء أقل من 60% من الهدف في نهاية W3
+              </div>
+              <div class="failsafe-action">
+                <div class="failsafe-icon" style="background:rgba(78,204,163,0.1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="9 11 12 14 22 4" stroke="#4ecca3" stroke-width="2" stroke-linecap="round"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                ابدأ "Sprint Week" — ضاعف الـ calls يومياً + Team Lead يشتغل جنب الـ chaser يومين + أوقف أي مهمة تانية مش أساسية
+              </div>
+            </div>
+            <div class="failsafe-card">
+              <div class="failsafe-trigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ff6b6b" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#ff6b6b"/></svg>
+                الـ Conversion Rate نزل تحت 12% أسبوعين متتاليين
+              </div>
+              <div class="failsafe-action">
+                <div class="failsafe-icon" style="background:rgba(78,204,163,0.1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                راجع الـ script + اعمل role play مع الـ Team Lead + غيّر ترتيب المعلومات في المكالمة — السعر في الآخر مش الأول
+              </div>
+            </div>
+            <div class="failsafe-card">
+              <div class="failsafe-trigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ff6b6b" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#ff6b6b"/></svg>
+                الـ Queue امتلأ بـ leads قديمة وما حدش شايل
+              </div>
+              <div class="failsafe-action">
+                <div class="failsafe-icon" style="background:rgba(78,204,163,0.1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><polyline points="3 6 5 6 21 6" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/><path d="M19 6l-1 14H6L5 6" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 11v6M14 11v6" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                "Dead Queue Cleanup" — اعمل جلسة أسبوعية 30 دقيقة لشيل الـ dead leads وتصفية الـ queue. قاعدة: lead من أكتر من 14 يوم بدون رد = يتشال تلقائي
+              </div>
+            </div>
+            <div class="failsafe-card">
+              <div class="failsafe-trigger">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke="#ff6b6b" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ff6b6b" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#ff6b6b"/></svg>
+                استمر الـ underperformance بعد W4 رغم كل التدخلات
+              </div>
+              <div class="failsafe-action">
+                <div class="failsafe-icon" style="background:rgba(255,107,107,0.1)">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" stroke="#ff6b6b" stroke-width="1.5"/><circle cx="9" cy="7" r="4" stroke="#ff6b6b" stroke-width="1.5"/><line x1="17" y1="8" x2="22" y2="13" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/><line x1="22" y1="8" x2="17" y2="13" stroke="#ff6b6b" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                Action Plan رسمي مع الـ HR: وثّق كل إجراء + حدد مهلة 2 أسبوع أخيرة + قرار نهائي بعيداً عن المزاج الشخصي
+              </div>
+            </div>
+          </div>
+          <div class="fw-when" style="margin-top:16px">🛡️ مبدأ الـ Fail-Safe: "قبل ما يحصل الخطأ، اسأل نفسك: لو حصل، إيه الخطوة الجاية؟" — الإجابة دي لازم تكون مكتوبة هنا مسبقاً</div>
+        </div>
+      </div>
+
+    </div><!-- end sop-grid -->
+
+    <!-- SOP Summary -->
+    <div class="sop-summary">
+      <h3>الـ SOP الكامل في جملة</h3>
+      <p>وثّق الهدف → حدد الخطوات → اكتب قواعد القرار → قيّس الأداء → جهّز الـ backup.<br>لما كل ده مكتوب — السيستم بيشتغل حتى لو أنت مش موجود.</p>
+      <div style="margin-top: 20px; font-size: 12.5px; color: var(--muted);">
+        💡 تذكر: الـ SOP مش وثيقة ميتة — هو كائن حي بيتحدث كل ربع سنة أو كل ما في حاجة تتغير جوهرياً في الشغل
+      </div>
+    </div>
+
+  </div><!-- end tab-sop -->
+
+  <!-- ===== TAB 3: THINKING ===== -->
+  <div id="tab-thinking" class="tab-page">
+
+    <div class="how-to-use">
+      <div class="hw-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M9.5 2C6.46 2 4 4.46 4 7.5c0 2.1 1.15 3.93 2.86 4.92L7 21h10l.14-8.58C18.85 11.43 20 9.6 20 7.5 20 4.46 17.54 2 14.5 2" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h3>إزاي تستخدم طرق التفكير دي</h3>
+        <p>مش لازم تحفظها — لازم تفهم <strong style="color:var(--text)">امتى تستخدم كل واحدة</strong>. اقرأ كل framework، شوف الـ "امتى تستخدمه"، واحفظ الخطوات اللي جواه.</p>
+      </div>
+    </div>
+
+    <!-- Problem Finder Tool -->
+    <div class="pf-tool">
+      <div class="pf-title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="8" stroke="#e8c547" stroke-width="1.8"/><path d="M21 21l-4.35-4.35" stroke="#e8c547" stroke-width="2" stroke-linecap="round"/></svg>
+        أداة تشخيص المشكلة
+      </div>
+      <div class="pf-sub">اكتب الموقف اللي بتواجهه — الأداة هتديك الأسئلة الصح اللي توصلك للمشكلة الحقيقية</div>
+      <textarea class="pf-textarea" id="pf-input" placeholder="مثال: مبيعاتي وقفت من 3 أسابيع ومش عارف ليه..."></textarea>
+      <button class="pf-btn" onclick="runDiagnosis()">حدد الأسئلة التشخيصية</button>
+      <div class="pf-questions-out" id="pf-out"></div>
+    </div>
+
+    <!-- Framework 1: 5 Whys -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge diag">تشخيص</div></div>
+        <div style="flex:1"><div class="fw-title">الـ 5 Whys — لماذا؟ × 5</div><div class="fw-sub">Toyota — الأقوى في إيجاد السبب الجذري</div></div>
+        <div class="fw-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">اسأل "ليه؟" 5 مرات متتالية. كل إجابة بتوديك لسبب أعمق. لما توصل للسبب الجذري — ده اللي تحله مش العَرَض.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>حدد العَرَض الواضح</strong><span>إيه المشكلة اللي بتشوفها بعينك؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>اسأل "ليه؟" على العَرَض</strong><span>إيه السبب المباشر؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>اسأل "ليه؟" على الإجابة — مش على الأصل</strong><span>كرر لـ 5 مرات</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>لما الإجابة تبقى خارج سيطرتك — ارجع للسابقة</strong><span>الحل لازم يكون في حاجة تتحكم فيها</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٥</div><div class="fw-step-content"><strong>آخر سبب وصلت له = المشكلة الحقيقية</strong><span>حلها — العَرَض هيتحل تلقائياً</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">العَرَض: <strong>مش بلاقي عملاء جدد</strong><br>ليه؟ ← مش بعمل كفاية outreach / ليه؟ ← وقتي على leads باردة / السبب الجذري: <strong>مفيش معيار لشطب lead ميت</strong></div>
+        </div>
+        <div class="fw-when">استخدمه لما النتائج مش بتيجي وأنت مش عارف ليه بالظبط</div>
+      </div>
+    </div>
+
+    <!-- Framework 2 -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge logic">منطق</div></div>
+        <div style="flex:1"><div class="fw-title">First Principles — ابدأ من الصفر</div><div class="fw-sub">Elon Musk & Aristotle — كسر الافتراضات وإعادة البناء</div></div>
+        <div class="fw-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">بدل ما تفكر "الكل بيعمل كده" — ارجع للحقائق الأساسية وابني تفكيرك منها. بيكسر القيود الوهمية.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>حدد الافتراض اللي أنت شايله</strong><span>إيه اللي بتعتبره "ثابت"؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>اسأل: هل ده حقيقة أم افتراض؟</strong><span>لو مش قادر تثبته — هو افتراض</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>كسّر المشكلة لأجزاء أساسية</strong><span>إيه المكونات الحقيقية فعلاً؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>ابني الحل من الصفر</strong><span>من غير تأثير بـ "الكل بيعمل كده"</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">الافتراض: <strong>"لازم أبقى في office للـ sales"</strong><br>الحقيقة: Sales = وصول + رسالة صح + ثقة ← <strong>cold email + LinkedIn من أي مكان</strong></div>
+        </div>
+        <div class="fw-when">استخدمه لما حاسس إنك محاصر في طريقة واحدة</div>
+      </div>
+    </div>
+
+    <!-- Framework 3 -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge think">تفكير</div></div>
+        <div style="flex:1"><div class="fw-title">Inversion — فكّر معكوس</div><div class="fw-sub">Charlie Munger — تجنب الفشل بدل البحث عن النجاح</div></div>
+        <div class="fw-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">بدل ما تسأل "إزاي أنجح؟" — اسأل "إيه اللي يضمن الفشل؟" وبعدين اتجنبه.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>حدد هدفك</strong><span>مثال: أزود مبيعاتي</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>اقلبه: إيه اللي يضمن الفشل؟</strong><span>قائمة بكل حاجة تخرب الهدف</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>بص في القائمة — إيه اللي بتعمله فعلاً؟</strong><span>تشخيص للواقع</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>إزّل كل حاجة في القائمة</strong><span>النجاح بييجي تلقائياً</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">معكوس — يضمن مقفلش صفقة؟ ← مش بسمع / مش بعمل follow-up / مش بفهم الـ pain ← <strong>شيل الأخطاء دي</strong></div>
+        </div>
+        <div class="fw-when">استخدمه لما نتائجك ثابتة رغم إنك بتشتغل</div>
+      </div>
+    </div>
+
+    <!-- Framework 4 -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge solve">تحديد</div></div>
+        <div style="flex:1"><div class="fw-title">Pareto 80/20 — الـ 20% اللي بتعمل الـ 80%</div><div class="fw-sub">اشتغل أقل وأنتج أكتر</div></div>
+        <div class="fw-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">80% من نتائجك بتيجي من 20% من أفعالك. لازم تعرف الـ 20% دي وتركز عليها.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>اعمل قائمة بكل اللي بتعمله</strong><span>كل نشاط، عميل، مصدر</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>قيّس النتيجة من كل حاجة</strong><span>كام مبيعات؟ كام وقت؟ كام عائد؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>رتّبهم من الأعلى للأقل تأثيراً</strong><span>هتلاقي 20% بيعملوا معظم النتيجة</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>ضاعف الـ 20% — شيل الباقي</strong><span>الشجاعة في الشيل مش الإضافة</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">3 عملاء من 15 بيجيبوا 70% من دخلك ← <strong>ركز عليهم وعلى ناس زيهم</strong></div>
+        </div>
+        <div class="fw-when">استخدمه لما حاسس مشغول جداً بس مش شايف نتائج</div>
+      </div>
+    </div>
+
+    <!-- Framework 5: OODA -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge plan">تنفيذ</div></div>
+        <div style="flex:1"><div class="fw-title">OODA Loop — دورة القرار السريع</div><div class="fw-sub">John Boyd — تصرف أسرع من التغيرات</div></div>
+        <div class="fw-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">Observe → Orient → Decide → Act. طريقة تخليك تتحرك أسرع من التغيرات في السوق.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">O</div><div class="fw-step-content"><strong>Observe — شوف الواقع</strong><span>إيه البيانات الموجودة؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">O</div><div class="fw-step-content"><strong>Orient — افهم المعنى</strong><span>إيه اللي بتقوله البيانات؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">D</div><div class="fw-step-content"><strong>Decide — قرر بسرعة</strong><span>من بين الخيارات — إيه الأفضل دلوقتي؟</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">A</div><div class="fw-step-content"><strong>Act ثم ابدأ من الأول</strong><span>بناءً على نتيجة الـ Action</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">Observe: نسبة calls نزلت / Orient: العملاء بيرفضوا السعر بدري / Decide: اغيّر الـ script / Act: جرب 10 calls ← loop</div>
+        </div>
+        <div class="fw-when">استخدمه في بيئات سريعة التغير — Sales, Market changes</div>
+      </div>
+    </div>
+
+    <!-- Framework 6: Eisenhower -->
+    <div class="framework-card" onclick="toggleFW(this)">
+      <div class="fw-header">
+        <div><div class="fw-badge plan">أولويات</div></div>
+        <div style="flex:1"><div class="fw-title">Eisenhower Matrix — فين وقتك؟</div><div class="fw-sub">افصل المهم عن العاجل</div></div>
+        <div class="fw-arrow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="fw-body">
+        <div class="fw-desc">معظم الناس بتشتغل على اللي "عاجل" مش على اللي "مهم". الـ Matrix بتفصل بينهم.</div>
+        <div class="fw-steps">
+          <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>مهم + عاجل → افعله دلوقتي</strong><span>أزمات، deadlines حقيقية</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>مهم + مش عاجل → حدد له وقت ← المربع الذهبي</strong><span>التطوير، العلاقات، التخطيط</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>مش مهم + عاجل → فوّضه</strong><span>إيميلات، meetings مش ضرورية</span></div></div>
+          <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>مش مهم + مش عاجل → شيله تماماً</strong><span>ده اللي بياكل وقتك</span></div></div>
+        </div>
+        <div class="fw-example">
+          <div class="example-label">مثال</div>
+          <div class="example-text">مهم عاجل: <strong>عرض سعر النهارده</strong> / مهم مش عاجل: <strong>تطوير script</strong> / مش مهم عاجل: <strong>إيميل إداري — فوّضه</strong></div>
+        </div>
+        <div class="fw-when">استخدمه كل صبح — 5 دقائق بتوفرلك ساعات</div>
+      </div>
+    </div>
+
+  </div><!-- end tab-thinking -->
+
+  <!-- ===== TAB 4: RESOURCES ===== -->
+  <div id="tab-resources" class="tab-page">
+
+    <div class="how-to-use">
+      <div class="hw-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="#4ecca3" stroke-width="1.8" stroke-linecap="round"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="#4ecca3" stroke-width="1.8"/></svg>
+      </div>
+      <div>
+        <h3>إزاي تستخدم المراجع دي</h3>
+        <p>مش لازم تقرأ كلها — ابدأ بالكتاب اللي فيه المشكلة اللي أنت شايفها دلوقتي. الهدف مش المعرفة — الهدف التطبيق.</p>
+      </div>
+    </div>
+
+    <div class="res-section">
+      <div class="res-section-title">كتب أساسية</div>
+      <div class="res-grid">
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📗</div><div class="res-type book">كتاب</div></div><div class="res-name">Thinking, Fast and Slow</div><div class="res-desc">Daniel Kahneman — إزاي دماغك بيتخذ قرارات وإزاي تتحكم في الأخطاء المنطقية</div><div class="res-tag">🧠 طرق التفكير</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📙</div><div class="res-type book">كتاب</div></div><div class="res-name">The Great CEO Within</div><div class="res-desc">Matt Mochary — سيستم عملي لبناء أي مشروع أو فريق من الصفر بطريقة منظمة</div><div class="res-tag">⚙️ سيستم وتنظيم</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📘</div><div class="res-type book">كتاب</div></div><div class="res-name">Never Split the Difference</div><div class="res-desc">Chris Voss — تكتيكات الـ negotiation والـ sales من FBI hostage negotiator</div><div class="res-tag">💼 Sales & Negotiation</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📕</div><div class="res-type book">كتاب</div></div><div class="res-name">The Lean Startup</div><div class="res-desc">Eric Ries — ابني وقيس وتعلم في أي مشروع أو سيستم بسرعة</div><div class="res-tag">🚀 بناء سيستم</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📒</div><div class="res-type book">كتاب</div></div><div class="res-name">Atomic Habits</div><div class="res-desc">James Clear — ابني عادات يومية تشتغل أوتوماتيك وتحقق أي هدف</div><div class="res-tag">🔁 عادات يومية</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📓</div><div class="res-type book">كتاب</div></div><div class="res-name">Poor Charlie's Almanack</div><div class="res-desc">Charlie Munger — Mental models وطرق تفكير من أذكى عقلية استثمارية</div><div class="res-tag">🧩 Mental Models</div></div>
+      </div>
+    </div>
+
+    <div class="res-section">
+      <div class="res-section-title">أطر ومناهج عملية</div>
+      <div class="res-grid">
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">🔄</div><div class="res-type method">منهج</div></div><div class="res-name">OKRs</div><div class="res-desc">Objectives & Key Results — هدف كبير + 3 نتائج قابلة للقياس</div><div class="res-tag">🎯 تحديد أهداف</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">🗂️</div><div class="res-type method">منهج</div></div><div class="res-name">Getting Things Done (GTD)</div><div class="res-desc">David Allen — سيستم لتنظيم كل حاجة في دماغك وتحويلها لأفعال محددة</div><div class="res-tag">📋 تنظيم</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📊</div><div class="res-type method">منهج</div></div><div class="res-name">SPIN Selling</div><div class="res-desc">Neil Rackham — الأقوى للصفقات: Situation, Problem, Implication, Need-Payoff</div><div class="res-tag">💼 Sales</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">🔬</div><div class="res-type method">منهج</div></div><div class="res-name">Scientific Method</div><div class="res-desc">حدد المشكلة → افترض السبب → اعمل تجربة → قيس النتيجة → عدّل</div><div class="res-tag">🧪 تشخيص</div></div>
+      </div>
+    </div>
+
+    <div class="res-section">
+      <div class="res-section-title">أدوات عملية</div>
+      <div class="res-grid">
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📝</div><div class="res-type tool">أداة</div></div><div class="res-name">Notion</div><div class="res-desc">تتبع الأهداف اليومية والأسبوعية، بناء الـ pipeline، وتسجيل الـ KPIs</div><div class="res-tag">📊 قياس</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">📈</div><div class="res-type tool">أداة</div></div><div class="res-name">Google Sheets</div><div class="res-desc">ابني tracker للـ calls اليومية والـ conversion rate — مجاني وسريع</div><div class="res-tag">📉 تتبع</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">🧠</div><div class="res-type tool">أداة</div></div><div class="res-name">Miro / FigJam</div><div class="res-desc">لرسم الـ 5 Whys ومخططات المشاكل بصرياً</div><div class="res-tag">🗺️ تفكير بصري</div></div>
+        <div class="res-card"><div class="res-card-top"><div class="res-icon">⏱️</div><div class="res-type tool">أداة</div></div><div class="res-name">Toggl Track</div><div class="res-desc">تتبع وقتك الفعلي وطبق الـ 80/20 — هتتفاجأ فين وقتك فعلاً</div><div class="res-tag">⏰ إدارة وقت</div></div>
+      </div>
+    </div>
+
+    <div class="pf-tool">
+      <div class="pf-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 12h18M3 6h18M3 18h12" stroke="#e8c547" stroke-width="2" stroke-linecap="round"/></svg>
+        مسار التعلم المقترح
+      </div>
+      <div class="pf-sub">لو عايز تبدأ من الصفر وتبني عقلية منظمة — اتبع الترتيب ده</div>
+      <div class="fw-steps" style="margin-top: 14px;">
+        <div class="fw-step"><div class="fw-step-num">١</div><div class="fw-step-content"><strong>الأسبوع ١-٢: Atomic Habits</strong><span>ابني الـ habit of thinking systematically</span></div></div>
+        <div class="fw-step"><div class="fw-step-num">٢</div><div class="fw-step-content"><strong>الأسبوع ٣-٤: طبق الـ 5 Whys + Pareto على مشاكلك</strong><span>بدون ما تقرأ حاجة تانية — بس طبق</span></div></div>
+        <div class="fw-step"><div class="fw-step-num">٣</div><div class="fw-step-content"><strong>الشهر ٢: Thinking Fast and Slow</strong><span>افهم إزاي دماغك بيتخذ قرارات</span></div></div>
+        <div class="fw-step"><div class="fw-step-num">٤</div><div class="fw-step-content"><strong>الشهر ٣: Never Split the Difference + SPIN Selling</strong><span>طبّق على مجالك مباشرة</span></div></div>
+        <div class="fw-step"><div class="fw-step-num">٥</div><div class="fw-step-content"><strong>بعد كده: Poor Charlie's Almanack</strong><span>ده مش للبداية — بيكمل كل اللي اتعلمته</span></div></div>
+      </div>
+    </div>
+
+  </div><!-- end tab-resources -->
+
+</div><!-- end container -->
+
+<script>
+  // ===== TABS =====
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-page').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  // ===== SYSTEM TAB =====
+  const opened = new Set();
+
+  function toggleQ(card, num) {
+    const wasActive = card.classList.contains('active');
+    card.classList.toggle('active');
+    if (!wasActive) { opened.add(num); } else { opened.delete(num); }
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const checked = ['c1','c2','c3'].filter(id => document.getElementById(id)?.checked).length;
+    const score = Math.min(5, opened.size + (checked > 0 ? 1 : 0));
+    const pct = (score / 5) * 100;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('progress-text').textContent = opened.size + ' من 5';
+  }
+
+  // ===== SOP TAB =====
+  function toggleSOP(section) {
+    section.classList.toggle('active');
+  }
+
+  // ===== THINKING TAB =====
+  function toggleFW(card) {
+    const wasActive = card.classList.contains('active');
+    document.querySelectorAll('.framework-card').forEach(c => c.classList.remove('active'));
+    if (!wasActive) card.classList.add('active');
+  }
+
+  // ===== DIAGNOSIS TOOL =====
+  function runDiagnosis() {
+    const input = document.getElementById('pf-input').value.trim();
+    if (!input) { alert('اكتب الموقف الأول'); return; }
+    const questions = [
+      'ليه الموقف ده بيحصل بالظبط؟ — إيه السبب المباشر اللي تقدر تشوفه؟',
+      'إيه اللي اتغير مؤخراً في طريقة شغلك أو في السوق؟',
+      'لو الموضوع ده مستمر 6 شهور — إيه أكبر خسارة ممكن تحصل؟',
+      'إيه اللي بتعمله دلوقتي للتعامل مع الموضوع؟ وليه مش شغال؟',
+      'لو حد تاني في نفس موقفك — إيه أول حاجة هتنصحه؟',
+      'إيه الـ 20% من الأسباب المسؤولة عن 80% من المشكلة؟',
+      'المشكلة في المعلومات (مش عارف)، المهارة (مش قادر)، أو السيستم (مش منظم)؟'
+    ];
+    const out = document.getElementById('pf-out');
+    out.style.display = 'block';
+    out.innerHTML = '<div style="font-size:12.5px;color:var(--accent2);font-weight:700;margin-bottom:12px;letter-spacing:0.5px;">الأسئلة التشخيصية لموقفك:</div>' +
+      questions.map((q, i) => `<div class="pf-q-item"><div class="pf-q-num">${i+1}</div><div>${q}</div></div>`).join('');
+  }
+</script>
+
+</body>
+</html>
